@@ -1,0 +1,66 @@
+# Build the browser version, test it, and publish it on GitHub Pages.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  # The Haskell compiler for WebAssembly, fixed to one version so a build gives the same result later.
+  GHC_WASM: c99b1cf1ed0522a4193d9f8e382b34556a6c9ad2
+  FLAVOUR: "9.14"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        id: compiler
+        with:
+          path: ~/.ghc-wasm
+          key: ghc-wasm-${{ env.FLAVOUR }}-${{ env.GHC_WASM }}
+      - name: Install the compiler
+        if: steps.compiler.outputs.cache-hit != 'true'
+        run: |
+          mkdir "$RUNNER_TEMP/ghc-wasm-meta" && cd "$RUNNER_TEMP/ghc-wasm-meta"
+          curl -fL --retry 5 "https://github.com/haskell-wasm/ghc-wasm-meta/archive/$GHC_WASM.tar.gz" | tar xz --strip-components=1
+          ./setup.sh
+      - name: Build the language
+        run: |
+          source ~/.ghc-wasm/env
+          wasm32-wasi-cabal build exe:small
+          mkdir -p local
+          wasm-opt -O2 --strip-debug "$(wasm32-wasi-cabal list-bin exe:small)" -o local/small.wasm
+          ls -l local/small.wasm
+      - name: Test
+        run: node --test web/test/site.test.js
+      - name: Put the site together
+        run: node web/tools/site.js
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: local/site
+
+  publish:
+    needs: build
+    # Pages works only once the repository is public.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: publish

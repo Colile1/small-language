@@ -1,0 +1,6 @@
+-- Functions that call themselves.
+isPrime n =
+  let divides from = if from * from > n then False else n % from == 0 or divides (from + 1) in
+  n > 1 and not (divides 2)
+
+show keep isPrime (range 1 50)

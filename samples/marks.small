@@ -1,0 +1,8 @@
+-- Records, functions and text.
+learners = [{name = "Colile", mark = 72}, {name = "Naledi", mark = 48}, {name = "Pieter", mark = 85}]
+
+passed learner = learner.mark >= 50
+line learner = learner.name & ": " & toText learner.mark
+
+show map line (keep passed learners)
+show sum (map (fn l -> l.mark) learners) / length learners

@@ -1,0 +1,57 @@
+cabal-version:      3.4
+name:               small-language
+version:            0.2.0
+synopsis:           A beginner's language that finds mistakes before a program runs
+author:             Colile
+build-type:         Simple
+
+common shared
+    default-language: GHC2021
+    ghc-options:      -Wall
+    build-depends:    base >=4.16 && <5, containers, mtl
+
+library
+    import:           shared
+    hs-source-dirs:   src
+    exposed-modules:
+        Small
+        Small.Syntax
+        Small.Problem
+        Small.Report
+        Small.Json
+        Small.Lexer
+        Small.Printer
+        Small.Library
+        Small.Parser
+        Small.Parser.Core
+        Small.Parser.Pattern
+        Small.Parser.Expression
+        Small.Check
+        Small.Check.Types
+        Small.Check.Solve
+        Small.Check.Patterns
+        Small.Check.Expression
+        Small.Check.Order
+        Small.Check.Cover
+        Small.Run.Value
+        Small.Run.Primitive
+        Small.Run.Interpreter
+        Small.Run.Compiler
+        Small.Run.Machine
+
+executable small
+    import:           shared
+    hs-source-dirs:   app
+    main-is:          Main.hs
+    other-modules:    Guard
+    build-depends:    small-language
+    -- A program that needs more memory than this is stopped with a message (see app/Guard.hs).
+    ghc-options:      "-with-rtsopts=-M256m"
+
+test-suite tests
+    import:           shared
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   test
+    main-is:          Main.hs
+    other-modules:    Generate Properties Examples Reports
+    build-depends:    small-language

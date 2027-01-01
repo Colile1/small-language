@@ -1,0 +1,5 @@
+packages: .
+
+-- Compile several modules at once.
+package small-language
+    ghc-options: -j6

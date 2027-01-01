@@ -1,0 +1,9 @@
+-- Choices, case and lists.
+type Shape = Circle Number | Box Number Number
+
+area shape = case shape of
+  | Circle r -> 3.14 * r * r
+  | Box w h -> w * h
+
+show map area [Circle 1, Box 2 3]
+show sum (map area [Circle 1, Box 2 3])

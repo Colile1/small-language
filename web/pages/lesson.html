@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson - colile's_small_language</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="small.css">
+</head>
+<body>
+  <header class="app-bar">
+    <span class="app-name">colile's_small_language</span>
+    <span class="breadcrumb">Lessons</span>
+    <span class="person"></span>
+  </header>
+  <div class="shell">
+    <nav class="nav-rail" aria-label="Pages">
+      <ul>
+        <li><a href="index.html">Editor</a></li>
+        <li><a href="lessons.html" class="active">Lessons</a></li>
+        <li><a href="programs.html">My programs</a></li>
+        <li><a href="guide.html">Guide</a></li>
+        <li><a href="account.html">Account</a></li>
+      </ul>
+    </nav>
+    <main class="content">
+      <div id="banner" role="alert"></div>
+      <section class="card" id="teach" hidden>
+        <p class="hint" id="number"></p>
+        <h1 class="card-title" id="title"></h1>
+        <div class="prose" id="text"></div>
+      </section>
+      <section class="card" id="work" hidden>
+        <h2 class="card-title">Your turn</h2>
+        <p class="prose" id="task"></p>
+        <div id="editor"></div>
+        <div id="messages" role="status"></div>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="check">Check my answer</button>
+          <button type="button" class="btn-secondary" id="run">Run</button>
+          <button type="button" class="btn-link" id="again">Start this lesson again</button>
+        </div>
+        <div id="run-error" role="alert"></div>
+        <div id="result" role="status"></div>
+        <div id="output" role="status"></div>
+        <details class="explainer">
+          <summary>Show a hint</summary>
+          <div class="explainer-body"><p id="hint"></p></div>
+        </details>
+        <details class="explainer">
+          <summary>Show one possible answer</summary>
+          <div class="explainer-body">
+            <p>Try the hint first. There is often more than one right answer.</p>
+            <pre class="code" id="answer"></pre>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+  <script src="common.js"></script>
+  <script src="page.js"></script>
+  <script src="editor.js"></script>
+  <script src="lesson.js"></script>
+</body>
+</html>

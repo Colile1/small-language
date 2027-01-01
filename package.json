@@ -1,0 +1,16 @@
+{
+  "name": "small-language",
+  "version": "0.2.0",
+  "description": "Web editor, lessons and accounts for the small language",
+  "author": "Colile",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "setup": "node web/tools/build.js",
+    "start": "node --disable-warning=ExperimentalWarning web/start.js",
+    "site": "node web/tools/site.js",
+    "password": "node --disable-warning=ExperimentalWarning web/tools/password.js",
+    "test": "node --disable-warning=ExperimentalWarning --test web/test/*.test.js"
+  }
+}

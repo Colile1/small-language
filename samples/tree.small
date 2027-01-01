@@ -1,0 +1,12 @@
+-- A type that holds itself: a search tree.
+type Tree a = Empty | Node (Tree a) a (Tree a)
+
+insert x tree = case tree of
+  | Empty -> Node Empty x Empty
+  | Node left y right -> (if x < y then Node (insert x left) y right else Node left y (insert x right))
+
+toList tree = case tree of
+  | Empty -> []
+  | Node left x right -> toList left ++ (x :: toList right)
+
+show toList (fold (fn tree x -> insert x tree) Empty [5, 2, 8, 1, 9, 3])

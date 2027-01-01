@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account - colile's_small_language</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="small.css">
+</head>
+<body>
+  <header class="app-bar">
+    <span class="app-name">colile's_small_language</span>
+    <span class="breadcrumb">Account</span>
+    <span class="person"></span>
+  </header>
+  <div class="shell">
+    <nav class="nav-rail" aria-label="Pages">
+      <ul>
+        <li><a href="index.html">Editor</a></li>
+        <li><a href="lessons.html">Lessons</a></li>
+        <li><a href="programs.html">My programs</a></li>
+        <li><a href="guide.html">Guide</a></li>
+        <li><a href="account.html" class="active" aria-current="page">Account</a></li>
+      </ul>
+    </nav>
+    <main class="content" id="visitor" hidden>
+      <section class="card">
+        <h1 class="card-title">Log in</h1>
+        <form id="login">
+          <div class="field-row"><label for="login-name">Name</label><input type="text" id="login-name" name="name" autocomplete="username" autocapitalize="none" required></div>
+          <div class="field-row"><label for="login-password">Password</label><input type="password" id="login-password" name="password" autocomplete="current-password" required></div>
+          <div role="alert"></div>
+          <button type="submit" class="btn-primary">Log in</button>
+        </form>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Make an account</h2>
+        <p class="card-body">With an account you can save programs and finished lessons. It needs only a name and a password.</p>
+        <p class="hint">Do not use your full name. Write the password down somewhere safe: without an email address it cannot be sent to you.</p>
+        <form id="register">
+          <div class="field-row"><label for="new-name">Name</label><input type="text" id="new-name" name="name" autocomplete="username" autocapitalize="none" minlength="3" maxlength="24" required aria-describedby="name-rule"></div>
+          <p class="hint" id="name-rule">3 to 24 letters, digits, - or _, starting with a letter.</p>
+          <div class="field-row"><label for="new-password">Password</label><input type="password" id="new-password" name="password" autocomplete="new-password" minlength="10" maxlength="200" required aria-describedby="password-rule"></div>
+          <p class="hint" id="password-rule">At least 10 letters. Three or four words work well.</p>
+          <div role="alert"></div>
+          <button type="submit" class="btn-primary">Make an account</button>
+        </form>
+      </section>
+    </main>
+    <main class="content" id="member" hidden>
+      <section class="card">
+        <h1 class="card-title" id="hello"></h1>
+        <p class="card-body">Your programs and finished lessons are saved in this account.</p>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Change your password</h2>
+        <p class="card-body">This logs you out on every other computer.</p>
+        <form id="password">
+          <input type="text" name="name" autocomplete="username" hidden>
+          <div class="field-row"><label for="old-password">Password now</label><input type="password" id="old-password" name="old" autocomplete="current-password" required></div>
+          <div class="field-row"><label for="next-password">New password</label><input type="password" id="next-password" name="password" autocomplete="new-password" minlength="10" maxlength="200" required></div>
+          <div role="alert"></div>
+          <button type="submit" class="btn-primary">Change password</button>
+        </form>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Delete your account</h2>
+        <p class="card-body">This deletes your programs and finished lessons too. It cannot be undone.</p>
+        <form id="remove">
+          <div class="field-row"><label for="remove-password">Password</label><input type="password" id="remove-password" name="password" autocomplete="current-password" required></div>
+          <div role="alert"></div>
+          <button type="submit" class="btn-secondary">Delete my account</button>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script src="common.js"></script>
+  <script src="page.js"></script>
+  <script src="account.js"></script>
+</body>
+</html>

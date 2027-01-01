@@ -2,6 +2,8 @@
 
 A beginner's programming language with a web editor and twelve lessons. It finds mistakes before a program runs and explains them in plain words. The command is called `small`, and program files end in `.small`.
 
+**Try it: https://colile1.github.io/small-language/**
+
 ```
 learners = [{name = "Colile", mark = 72}, {name = "Naledi", mark = 48}]
 
@@ -20,7 +22,18 @@ There is nothing called totl here.
 Did you mean total?
 ```
 
-## Start it
+## Two versions
+
+| | On GitHub Pages | On your own computer |
+|---|---|---|
+| Editor, lessons and guide | Yes | Yes |
+| Programs run | In your browser | On the server |
+| Saved | In your browser; clearing its data deletes it | In an account |
+| To install | Nothing | See below |
+
+Both use the same language, lessons and pages. GitHub builds, tests and publishes the first one after every push.
+
+## Start it on your own computer
 
 Needs GHC 9.2 or newer with cabal, and Node 22.13 or newer. Made with GHC 9.6.7 and Node 22.20 on Windows. Nothing else is downloaded.
 
@@ -53,7 +66,7 @@ cabal run small -- types samples/marks.small
 | Random typed programs, virtual machine compared with a simple interpreter | 50,000 of 50,000 equal |
 | Mistakes that must give a certain message | 25 of 25 |
 | Bugs planted in the language | 4 of 4 caught |
-| Web tests: limits, accounts, saved programs, lessons, broken requests | 42 of 42 |
+| Web tests: limits, accounts, saved programs, lessons, broken requests, browser version | 47 of 47 |
 | 30 learners press Run at the same moment, five times | All 150 answers right; half within 1.3 seconds, the slowest 3.1 |
 
 The last row was measured on one laptop that was both the server and the learners.
@@ -67,11 +80,13 @@ cabal test
 npm test
 ```
 
+One of the 47 tests needs `local/small.wasm`, which GitHub builds. Without that file it is skipped here, but always runs there.
+
 ## Limits
 
-- **One computer.** The server listens on this computer only. To let others in, put an HTTPS proxy in front and set `SMALL_SECURE=1`; without HTTPS, passwords cross the network unprotected. This has not been tried. See [web/README.md](web/README.md).
+- **Accounts on one computer only.** The server listens on this computer only. To let others in, put an HTTPS proxy in front and set `SMALL_SECURE=1`; without HTTPS, passwords cross the network unprotected. This has not been tried. See [web/README.md](web/README.md).
 - **Behind a proxy, all visitors look like one address,** so they share the limits on new accounts and wrong passwords.
-- A program is stopped after 5,000,000 steps, about 4 seconds or 256 MB. Four run at a time; the others wait.
+- A program is stopped after 5,000,000 steps, about 4 seconds or 256 MB. On Pages the time is 8 seconds. The server runs four at a time; the others wait.
 - A program has at most 20,000 letters, and an account at most 100 programs.
 
 ## Folders

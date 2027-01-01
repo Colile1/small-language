@@ -65,7 +65,8 @@ cabal run small -- types samples/marks.small
 | Mistakes that must give a certain message | 25 of 25 |
 | Bugs planted in the language | 4 of 4 caught |
 | Web tests: limits, accounts, saved programs, lessons, broken requests, browser version | 59 of 59 |
-| Walks through the site in Chrome: editor, files, links, keyboard only, without internet, a new version | 11 of 11 |
+| Walks through the site in Chromium, Firefox and WebKit (the engine of Safari): editor, files, links, keyboard only, without internet, a new version | 12 of 12 in each |
+| Walk through the version with accounts, in Chromium | 1 of 1 |
 | Accessibility problems found by axe on every page, computer and phone size | 0 |
 | 30 learners press Run at the same moment, five times | All 150 answers right; half within 1.3 seconds, the slowest 3.1 |
 

@@ -38,7 +38,10 @@ function paint(place, source, mistake) {
   const add = (text, kind, wrong) => {
     if (!text) return;
     const name = [kind, wrong ? "wrong" : ""].filter(Boolean).join(" ");
-    parts.push(name ? make("span", { className: name, textContent: text }) : text);
+    // Ordinary words stay together in one piece: browsers round the width of every piece, and that adds up.
+    if (name) parts.push(make("span", { className: name, textContent: text }));
+    else if (typeof parts.at(-1) === "string") parts.push(parts.pop() + text);
+    else parts.push(text);
   };
   const { from, to } = mistake ?? { from: -1, to: -1 };
   let at = 0;

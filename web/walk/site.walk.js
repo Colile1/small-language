@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { root } from "../server/config.js";
-import { accessibility, none, openReader, run, settled, startBrowser, startPages, tooWide, write } from "./helper.js";
+import { accessibility, none, openReader, run, settled, startBrowser, startPages, tabFindsLinks, tooWide, write } from "./helper.js";
 
 const everyPage = ["", "editor.html", "lessons.html", "lesson.html?id=show", "programs.html", "guide.html", "about.html", "privacy.html", "no/such/page"];
 let browser;
@@ -36,7 +36,7 @@ test("the mistake on the home page can be found and fixed with the keyboard only
   await page.getByText("Did you mean total?").waitFor();
   assert.equal(await page.locator(".editor-colours .wrong").innerText(), "totl");
   none(await accessibility(page), "home with a mistake");
-  await page.keyboard.press("Tab");
+  if (tabFindsLinks) await page.keyboard.press("Tab"); else await page.locator(".skip").focus();
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to the content");
   await page.keyboard.press("Enter");
   const inEditor = () => page.evaluate(() => document.activeElement.matches("textarea"));
@@ -85,7 +85,7 @@ test("a program can be saved, downloaded, opened from a file and run", async (t)
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByText("six: seven is saved.").waitFor();
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download as a file" }).click()]);
-  assert.equal(file.suggestedFilename(), "six- seven.small");
+  assert.match(file.suggestedFilename(), /^six-[ _]seven\.small$/); // Safari's engine writes _ for a space.
   assert.equal(readFileSync(await file.path(), "utf8"), "show 6 * 7");
 
   await page.locator("#file").setInputFiles({ name: "mine.small", mimeType: "text/plain", buffer: Buffer.from("show \"é\"\r\nshow 2") });

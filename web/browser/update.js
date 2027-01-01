@@ -11,14 +11,20 @@ function offer(worker) {
   if (byId("new-version")) return;
   const text = make("span", { textContent: "A new version of this site is ready." });
   const use = make("button", { type: "button", className: "btn-link", textContent: "Use it now" });
-  use.addEventListener("click", () => worker.postMessage("use"));
+  let chosen = false;
+  const change = () => { if (chosen && worker.state === "activated") location.reload(); };
+  use.addEventListener("click", () => { chosen = true; worker.postMessage("use"); change(); });
   const notice = make("div", { className: "banner banner-info notice", id: "new-version" }, text, use);
   notice.setAttribute("role", "status");
   document.querySelector(".shell").before(notice);
   navigator.serviceWorker.addEventListener("message", ({ data }) => {
-    if (data === "other tabs") text.textContent = "A new version of this site is ready. Close the other tabs of this site first, then press the button.";
+    if (data !== "other tabs") return;
+    chosen = false;
+    text.textContent = "A new version of this site is ready. Close the other tabs of this site first, then press the button.";
   });
-  navigator.serviceWorker.addEventListener("controllerchange", () => location.reload());
+  // A page that is still open from the very first visit does not hold the new version back, so that one can become
+  // active by itself. The page still changes only when the reader has chosen it.
+  worker.addEventListener("statechange", change);
 }
 
 /** Start keeping the site, and look for a new version now and then. */

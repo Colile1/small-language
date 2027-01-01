@@ -17,11 +17,10 @@ async function fill() {
   await cache.addAll(Object.entries(files).map(([name, integrity]) => new Request(name, { integrity, cache: "no-cache" })));
 }
 
-/** Remove older versions. */
+/** Remove older versions. A page that is open already is not taken over; the next page that opens is answered from here. */
 async function tidy() {
   const names = await caches.keys();
   await Promise.all(names.filter((name) => name.startsWith(ours) && name !== cacheName).map((name) => caches.delete(name)));
-  await self.clients.claim();
 }
 
 /** Answer from this version. Anything that is not part of it comes from the network. */

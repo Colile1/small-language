@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { root } from "../server/config.js";
 import { writeOffline } from "../tools/site.js";
-import { none, openReader, run, startBrowser, startPages, write } from "./helper.js";
+import { none, openReader, run, settled, startBrowser, startPages, write } from "./helper.js";
 
 const site = join(root, "local", "site");
 let browser;
@@ -19,7 +19,10 @@ before(async () => { browser = await startBrowser(); });
 after(() => browser?.close());
 
 /** Wait until the browser has kept the whole site. */
-const kept = (page) => page.evaluate(() => navigator.serviceWorker.ready.then(() => navigator.serviceWorker.controller || new Promise((done) => navigator.serviceWorker.addEventListener("controllerchange", done))).then(() => true));
+const kept = (page) => page.evaluate(async () => {
+  const { active } = await navigator.serviceWorker.ready;
+  if (active.state !== "activated") await new Promise((done) => active.addEventListener("statechange", done));
+});
 
 /** Copy the site and change one file. Inputs: the test, whether the list of files is made again. Output: the folder. */
 function newVersion(t, complete = true) {
@@ -41,6 +44,7 @@ test("with the network off, every page opens, a program runs, and work is saved"
   for (const name of ["lessons.html", "lesson.html?id=names", "guide.html", "about.html", "privacy.html", "programs.html", "editor.html", ""]) {
     await page.goto(pages.address + name);
     await page.locator("h1").first().waitFor();
+    await settled(page);
   }
   await page.goto(`${pages.address}editor.html`);
   await write(page, "show 20 + 1");
@@ -74,6 +78,33 @@ test("a new version waits for the reader, and for other tabs of the site", async
   assert.equal(await page.locator("#new-version").count(), 0);
   assert.equal((await page.evaluate(() => caches.keys())).length, 1, "the old version is removed");
   none(troubles, "troubles");
+});
+
+test("the first visit works while the site is being kept, time after time", async (t) => {
+  const pages = await startPages(site);
+  t.after(pages.stop);
+  for (let n = 1; n <= 6; n += 1) {
+    const { page, context, troubles } = await openReader(t, browser, pages.address);
+    await page.getByText("Did you mean total?").waitFor({ timeout: 15_000 });
+    await kept(page);
+    none(troubles, `visit ${n}`);
+    await context.close();
+  }
+});
+
+test("a new version also reaches a page that is still open from the first visit", async (t) => {
+  const pages = await startPages(site);
+  t.after(pages.stop);
+  const { page } = await openReader(t, browser, `${pages.address}about.html`);
+  await kept(page);
+  pages.use(newVersion(t));
+  await page.evaluate(() => navigator.serviceWorker.ready.then((registration) => registration.update()).then(() => {}));
+  const use = page.getByRole("button", { name: "Use it now" });
+  await use.waitFor();
+  await page.waitForTimeout(1000);
+  assert.equal(await page.locator("h1").innerText(), "About this site", "the page does not change by itself");
+  await use.click();
+  await page.getByText("About this newer site").waitFor();
 });
 
 test("a version that is not complete is never used", async (t) => {

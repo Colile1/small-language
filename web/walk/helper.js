@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { extname, join, normalize } from "node:path";
@@ -14,6 +15,12 @@ const tools = createRequire(join(root, "local", "walk", "package.json"));
 const engine = process.env.BROWSER ?? "chromium";
 const axe = readFileSync(tools.resolve("axe-core/axe.min.js"), "utf8");
 const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".wasm": "application/wasm", ".webmanifest": "application/manifest+json" };
+
+/** Whether Tab goes to links. Safari skips them unless the reader changed a setting; its engine on Linux, as on GitHub, does not. */
+export const tabFindsLinks = engine !== "webkit" || process.platform === "linux";
+
+/** Firefox says this about its own inner order of work after a message box. It is not about the page. */
+const notOurs = "The execution of microtasks on this page was reordered";
 
 /** Start the browser. CHANNEL chooses one that is installed already, such as chrome or msedge. */
 export const startBrowser = () => tools("playwright")[engine].launch({ channel: process.env.CHANNEL });
@@ -30,8 +37,11 @@ export async function startPages(folder) {
     const path = decodeURIComponent(request.url.split("?")[0]).replace(/^\/small-language\//, "/").replace(/\/$/, "/index.html");
     const file = join(from, normalize(path));
     const found = file.startsWith(from) && existsSync(file) && statSync(file).isFile();
-    response.writeHead(found ? 200 : 404, { "Content-Type": found ? types[extname(file)] : "text/html", "Cache-Control": "max-age=600" });
-    response.end(readFileSync(found ? file : join(from, "404.html")));
+    const content = readFileSync(found ? file : join(from, "404.html"));
+    const mark = `"${createHash("sha256").update(content).digest("hex")}"`;
+    const known = found && request.headers["if-none-match"] === mark; // The browser has this very file already.
+    response.writeHead(known ? 304 : found ? 200 : 404, { "Content-Type": found ? types[extname(file)] : "text/html", "Cache-Control": "max-age=600", ETag: mark });
+    response.end(known ? undefined : content);
   });
   await new Promise((ready) => server.listen(0, "localhost", ready));
   return {
@@ -51,13 +61,20 @@ export async function openReader(t, browser, address, options = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
   const troubles = [];
   context.on("page", (page) => {
-    page.on("console", (message) => { if (["error", "warning"].includes(message.type())) troubles.push(`${message.type()}: ${message.text()}`); });
+    page.on("console", async (message) => {
+      if (!["error", "warning"].includes(message.type()) || message.text().includes(notOurs)) return;
+      const at = troubles.push(`${message.type()} on ${page.url()}: ${message.text()}`) - 1;
+      // Firefox gives an error as an object, whose own words say more.
+      const words = await Promise.all(message.args().map((one) => one.evaluate((value) => (value instanceof Error ? `${value} ${value.stack}` : String(value))).catch(() => "")));
+      if (words.length > 0) troubles[at] += ` ${words.join(" ")}`;
+    });
     page.on("pageerror", (error) => troubles.push(`error: ${error.message}`));
     page.on("request", (request) => { if (!/^(blob|data):/.test(request.url()) && new URL(request.url()).origin !== new URL(address).origin) troubles.push(`asked another address: ${request.url()}`); });
   });
   const page = await context.newPage();
   t.after(() => context.close());
   await page.goto(address);
+  await settled(page); // Leaving a page while it loads gives errors about downloads that were cut off.
   return { page, context, troubles };
 }
 

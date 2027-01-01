@@ -56,5 +56,11 @@ export function makeStore(storage) {
       const saved = read();
       write({ ...saved, lessons: [...saved.lessons.filter((one) => one.lesson !== lesson), { lesson, source, finished }] });
     },
+    /** Add many programs and finished lessons in one go, so all of them are kept or none. */
+    addWork(_, programs, lessons) {
+      const saved = read();
+      const added = programs.map(({ name, source, changed }, i) => ({ id: saved.next + i, name, source, changed }));
+      write({ next: saved.next + added.length, programs: [...saved.programs, ...added], lessons: [...saved.lessons, ...lessons] });
+    },
   };
 }

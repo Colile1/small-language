@@ -4,11 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lessons - colile's_small_language</title>
-  <link rel="icon" href="data:,">
+  <meta name="description" content="Twelve short lessons for people who have never programmed. Each one checks your answer.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="app.webmanifest">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="small.css">
 </head>
 <body>
+  <a class="skip" href="#content">Skip to the content</a>
   <header class="app-bar">
     <span class="app-name">colile's_small_language</span>
     <span class="breadcrumb">Lessons</span>
@@ -17,14 +22,15 @@
   <div class="shell">
     <nav class="nav-rail" aria-label="Pages">
       <ul>
-        <li><a href="index.html">Editor</a></li>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="editor.html">Editor</a></li>
         <li><a href="lessons.html" class="active" aria-current="page">Lessons</a></li>
         <li><a href="programs.html">My programs</a></li>
         <li><a href="guide.html">Guide</a></li>
         <li><a href="account.html">Account</a></li>
       </ul>
     </nav>
-    <main class="content">
+    <main class="content" id="content" tabindex="-1">
       <section class="card">
         <h1 class="card-title">Lessons</h1>
         <p class="card-body">Each lesson explains one idea and ends with a small task. You need no experience. Take them in order, because later lessons use earlier ones.</p>
@@ -34,6 +40,11 @@
       </section>
     </main>
   </div>
+  <footer class="site-foot">
+    <a href="about.html">About</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="https://github.com/Colile1/small-language/issues">Report a problem</a>
+  </footer>
   <script src="common.js"></script>
   <script src="page.js"></script>
   <script src="lessons.js"></script>

@@ -9,7 +9,8 @@ The web editor, lessons and accounts. Plain Node without dependencies, and plain
 | `pages` | What the browser gets |
 | `browser` | The version for GitHub Pages, which needs no server |
 | `tools` | `npm run setup`, `npm run password` and `npm run site` |
-| `test` | Tests |
+| `test` | Tests without a browser |
+| `walk` | Tests in real browsers |
 
 `start.js` starts the server.
 

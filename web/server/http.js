@@ -6,9 +6,11 @@
 import { Refusal } from "./problem.js";
 
 const mostBytes = 200_000;
+/** For a file with all work of one person: 100 programs of 20,000 letters, some of which take more than one byte. */
+export const mostWorkBytes = 10_000_000;
 
 const safety = {
-  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "same-origin",
   "Cross-Origin-Opener-Policy": "same-origin",
@@ -34,17 +36,17 @@ export function refuseOtherSites(request) {
   if (!/^application\/json\b/.test(request.headers["content-type"] ?? "")) throw new Refusal(415, "Send JSON.");
 }
 
-/** Read a JSON object from a request. Output: the object. */
-export async function readBody(request) {
+/** Read a JSON object from a request. Inputs: the request, the most bytes. Output: the object. */
+export async function readBody(request, most = mostBytes) {
   const pieces = [];
   let size = 0;
   for await (const piece of request) {
     size += piece.length;
     // Reading goes on without keeping anything, so the sender gets the reason instead of a cut connection.
-    if (size <= mostBytes) pieces.push(piece);
-    if (size > mostBytes * 50) request.destroy();
+    if (size <= most) pieces.push(piece);
+    if (size > most + mostWorkBytes) request.destroy();
   }
-  if (size > mostBytes) throw new Refusal(413, "This is too large to send.");
+  if (size > most) throw new Refusal(413, "This is too large to send.");
   let body;
   try {
     body = JSON.parse(Buffer.concat(pieces).toString("utf8"));

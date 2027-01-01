@@ -12,13 +12,72 @@
   align-items: baseline;
 }
 
-a {
-  color: var(--blue);
+/* The darker house blue: the lighter one is too faint for small letters on a tinted background. */
+a,
+.btn-link,
+.btn-secondary,
+.explainer > summary {
+  color: var(--blue-dark);
 }
 
 :focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 1px;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  left: 8px;
+  top: 8px;
+  z-index: 1;
+  padding: 8px 16px;
+  background: var(--surface);
+}
+
+/* The start of the page's own content takes the focus from the skip link, which is not worth a frame. */
+.content:focus {
+  outline: none;
+}
+
+.content > .part {
+  display: contents;
+}
+
+.site-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 16px 24px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+/* The first sentence a visitor reads. */
+.card .card-title.lead {
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+a.btn-primary {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* A message above the whole page. */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.banner p {
+  margin: 0 0 4px;
 }
 
 /* Editor: line numbers beside a text area that grows with its content, so both always line up. */
@@ -34,12 +93,22 @@ a {
 }
 
 .editor-lines,
+.editor-colours,
 .editor-code {
   font-family: var(--code);
   font-size: 15px;
+  font-variant-ligatures: none;
+  letter-spacing: normal;
   line-height: 24px;
   padding: 12px 0;
   margin: 0;
+}
+
+.editor-text {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .editor-lines {
@@ -65,19 +134,64 @@ a {
   display: block;
 }
 
+.editor-colours,
 .editor-code {
-  flex: 1;
-  min-width: 0;
   padding-left: 12px;
+  white-space: pre;
+  tab-size: 2;
+}
+
+/* The coloured copy lies under the text area. Both need the same letters and spaces, so colours may never change a width. */
+.editor-colours {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.editor-code {
+  position: relative;
+  display: block;
+  width: 100%;
   border: none;
+  border-radius: 0;
   outline: none;
   resize: none;
-  color: var(--text);
+  color: transparent;
+  caret-color: var(--text);
   background: none;
-  white-space: pre;
   overflow-x: auto;
   overflow-y: hidden;
-  tab-size: 2;
+}
+
+.editor-code::selection {
+  color: transparent;
+  background: rgba(26, 115, 232, 0.25);
+}
+
+.editor-colours .keyword {
+  color: var(--blue-dark);
+}
+
+.editor-colours .remark {
+  color: var(--text-muted);
+}
+
+.editor-colours .quoted {
+  background: var(--blue-wash);
+}
+
+.editor-colours .wrong {
+  text-decoration: underline wavy var(--failed);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+
+/* With colours chosen by the reader's own system, the text area shows its own letters. */
+@media (forced-colors: active) {
+  .editor-colours { display: none; }
+  .editor-code { color: CanvasText; }
 }
 
 .actions {
@@ -97,8 +211,8 @@ a {
   padding: 12px 16px;
   margin: 12px 0;
   max-width: 78ch;
-  overflow-x: auto;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .prose code,
@@ -182,9 +296,18 @@ a {
   display: none !important;
 }
 
+.shared-settings .field-group {
+  max-width: 100%;
+}
+
 .shared-settings #name {
   width: 320px;
   max-width: 100%;
+}
+
+#link {
+  max-width: 78ch;
+  font-family: var(--code);
 }
 
 /* On a phone the navigation goes above the page. */
@@ -197,4 +320,5 @@ a {
   .nav-rail li a { margin-right: 0; padding: 0 16px; }
   .content { padding: 12px; }
   .card { padding: 16px; }
+  .site-foot { padding: 16px; }
 }

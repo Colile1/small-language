@@ -4,22 +4,14 @@ A beginner's programming language with a web editor and twelve lessons. It finds
 
 **Try it: https://colile1.github.io/small-language/**
 
+![The editor marks a misspelled name, says that it does not exist, and suggests the right one](docs/editor.png)
+
 ```
 learners = [{name = "Colile", mark = 72}, {name = "Naledi", mark = 48}]
 
 passed learner = learner.mark >= 50
 
 show keep passed learners
-```
-
-A mistake looks like this:
-
-```
-Line 2:
-  show totl
-       ^
-There is nothing called totl here.
-Did you mean total?
 ```
 
 ## Two versions
@@ -29,9 +21,15 @@ Did you mean total?
 | Editor, lessons and guide | Yes | Yes |
 | Programs run | In your browser | On the server |
 | Saved | In your browser; clearing its data deletes it | In an account |
+| Without internet | Works after the first visit | Works on that computer |
 | To install | Nothing | See below |
 
-Both use the same language, lessons and pages. GitHub builds, tests and publishes the first one after every push.
+Both use the same language, lessons and pages. In both you can:
+
+- share a program with a link. The program is inside the link, and no server gets it
+- download one program, or all your work, and open it in another browser
+
+The public site has no accounts, cookies or visitor counting. GitHub builds both versions after every push, tests them, and publishes the first one only when every test passes.
 
 ## Start it on your own computer
 
@@ -66,10 +64,14 @@ cabal run small -- types samples/marks.small
 | Random typed programs, virtual machine compared with a simple interpreter | 50,000 of 50,000 equal |
 | Mistakes that must give a certain message | 25 of 25 |
 | Bugs planted in the language | 4 of 4 caught |
-| Web tests: limits, accounts, saved programs, lessons, broken requests, browser version | 47 of 47 |
+| Web tests: limits, accounts, saved programs, lessons, broken requests, browser version | 59 of 59 |
+| Walks through the site in Chrome: editor, files, links, keyboard only, without internet, a new version | 11 of 11 |
+| Accessibility problems found by axe on every page, computer and phone size | 0 |
 | 30 learners press Run at the same moment, five times | All 150 answers right; half within 1.3 seconds, the slowest 3.1 |
 
 The last row was measured on one laptop that was both the server and the learners.
+
+An automatic check finds only part of all accessibility problems. Nobody has tried the site with a screen reader yet.
 
 Whether beginners understand the messages and the lessons has not been tested. That needs people.
 
@@ -80,7 +82,7 @@ cabal test
 npm test
 ```
 
-One of the 47 tests needs `local/small.wasm`, which GitHub builds. Without that file it is skipped here, but always runs there.
+[web/walk](web/walk/README.md) explains how to walk through the site in a browser. One of the 59 web tests needs `local/small.wasm`, which GitHub builds. Without that file it is skipped here, but always runs there.
 
 ## Limits
 

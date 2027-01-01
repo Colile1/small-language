@@ -4,7 +4,8 @@
  * Author: Colile
  */
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -16,7 +17,7 @@ import { lessons } from "../lessons/index.js";
 import { samples } from "../server/files.js";
 import { limits } from "../server/limits.js";
 import { makePrograms } from "../server/programs.js";
-import { buildSite, wasm } from "../tools/site.js";
+import { buildSite, wasm, writeOffline } from "../tools/site.js";
 
 /** A browser's storage in memory. */
 function makeStorage() {
@@ -32,7 +33,8 @@ test("the site holds every file it asks for, and nothing of the server's secrets
   for (const name of files.filter((one) => one.endsWith(".html"))) {
     const page = readFileSync(join(folder, name), "utf8");
     assert.match(page, /Content-Security-Policy/);
-    for (const [, target] of page.matchAll(/(?:src|href)="(?!data:)([^"#?:]+)[^"]*"/g)) assert.ok(files.includes(target), `${name} asks for ${target}`);
+    for (const [, target] of page.matchAll(/(?:src|href)="(?!https:)(?:\/small-language\/)?([^"#?:]+)[^"]*"/g)) assert.ok(files.includes(target), `${name} asks for ${target}`);
+    assert.doesNotMatch(page, /data-only/);
   }
   for (const name of files.filter((one) => /^(server|lessons|browser)\/.*\.js$/.test(one))) {
     const script = readFileSync(join(folder, name), "utf8");
@@ -40,6 +42,22 @@ test("the site holds every file it asks for, and nothing of the server's secrets
     for (const [, target] of script.matchAll(/(?:from |import\()"(\.[^"]+)"/g)) assert.ok(existsSync(join(folder, dirname(name), target)), `${name} asks for ${target}`);
   }
   assert.ok(!files.some((name) => /account|store\.js$/.test(name) && name !== "browser/store.js"));
+});
+
+test("the list for use without internet holds every file with its hash, and changes with any file", (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "small-site-"));
+  t.after(() => rmSync(folder, { recursive: true }));
+  buildSite(folder);
+  const read = () => new Function(`${readFileSync(join(folder, "sw.js"), "utf8").split("/**")[0]} return { version, files };`)();
+  const { version, files } = read();
+  const onDisk = readdirSync(folder, { recursive: true }).map((name) => name.replaceAll("\\", "/")).filter((name) => name.includes(".") && name !== "sw.js");
+  assert.deepEqual(Object.keys(files).sort(), onDisk.sort());
+  for (const [name, hash] of Object.entries(files)) assert.equal(hash, `sha256-${createHash("sha256").update(readFileSync(join(folder, name))).digest("base64")}`, name);
+  writeOffline(folder);
+  assert.equal(read().version, version, "the same files give the same version");
+  appendFileSync(join(folder, "theme.css"), "/* changed */");
+  writeOffline(folder);
+  assert.notEqual(read().version, version);
 });
 
 test("programs saved in a browser follow the same rules", () => {

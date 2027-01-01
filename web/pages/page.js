@@ -13,6 +13,14 @@ function make(tag, properties = {}, ...children) {
 
 const byId = (id) => document.getElementById(id);
 
+/** Build a table. Inputs: the titles of its columns, its rows as lists of texts and elements. */
+function plainTable(heads, rows) {
+  const cells = (row) => make("tr", {}, ...row.map((cell) => make("td", {}, cell)));
+  return make("table", { className: "data-table plain" },
+    make("thead", {}, make("tr", {}, ...heads.map((text) => make("th", { scope: "col", textContent: text })))),
+    make("tbody", {}, ...rows.map(cells)));
+}
+
 /** Call the server. When a login has ended, go to the account page and come back afterwards. */
 async function call(path, method = "GET", body = undefined) {
   try {
@@ -30,17 +38,44 @@ function goToAccount() {
   location.assign(`account.html?next=${encodeURIComponent(here + location.search)}`);
 }
 
-/** Drafts live in this browser only. Everything is removed when somebody logs out, for shared computers. */
-const drafts = {
-  read: (key) => { try { return localStorage.getItem(`small.${key}`); } catch { return null; } },
-  write: (key, text) => { try { localStorage.setItem(`small.${key}`, text); } catch { /* A full or closed store only costs the draft. */ } },
-  remove: (key) => { try { localStorage.removeItem(`small.${key}`); } catch { /* The same. */ } },
-  clear: () => { try { Object.keys(localStorage).filter((key) => key.startsWith("small.")).forEach((key) => localStorage.removeItem(key)); } catch { /* The same. */ } },
-};
+/** Keep a button from being pressed twice. Inputs: button, place for an error, the work. */
+async function whileBusy(button, errors, work) {
+  if (button.disabled) return;
+  button.disabled = true;
+  clearChildren(errors);
+  try {
+    await work();
+  } catch (error) {
+    showBanner(errors, error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+/** Texts kept in the browser. A full or closed store only costs the draft. Input: a function that gives the store. */
+function makeDrafts(store) {
+  const attempt = (action) => { try { return action(store()) ?? null; } catch { return null; } };
+  return {
+    read: (key) => attempt((kept) => kept.getItem(`small.${key}`)),
+    write: (key, text) => attempt((kept) => kept.setItem(`small.${key}`, text)),
+    remove: (key) => attempt((kept) => kept.removeItem(`small.${key}`)),
+    clear: () => attempt((kept) => Object.keys(kept).filter((key) => key.startsWith("small.")).forEach((key) => kept.removeItem(key))),
+  };
+}
+
+/** Drafts of this browser, and drafts that end when this tab is closed. */
+const drafts = makeDrafts(() => localStorage);
+const tabDrafts = makeDrafts(() => sessionStorage);
+
+/** Remove everything this site keeps in this browser, for shared computers. */
+function forgetEverything() {
+  drafts.clear();
+  tabDrafts.clear();
+}
 
 async function logOut() {
   await call("/api/account/logout", "POST");
-  drafts.clear();
+  forgetEverything();
   location.assign("account.html");
 }
 
@@ -52,8 +87,10 @@ const inBrowser = me.then(({ accounts }) => !accounts);
 
 document.addEventListener("DOMContentLoaded", async () => {
   const place = document.querySelector(".person");
-  const name = await person;
-  if (await inBrowser) return place.append(make("span", { className: "muted", textContent: "Saved in this browser" }));
+  const [name, browserOnly] = await Promise.all([person, inBrowser]);
+  // Some sentences are true in one of the two versions only.
+  for (const part of document.querySelectorAll(`[data-only=${browserOnly ? "browser" : "server"}]`)) part.hidden = false;
+  if (browserOnly) return place.append(make("span", { className: "muted", textContent: "Saved in this browser" }));
   if (!name) return place.append(make("a", { href: "account.html", textContent: "Log in" }));
   const leave = make("button", { type: "button", className: "btn-link", textContent: "Log out" });
   leave.addEventListener("click", () => logOut().catch((error) => { leave.textContent = error.message; }));

@@ -17,14 +17,13 @@ function showProgress(lessons, name) {
 async function start() {
   const [lessons, name] = await Promise.all([call("/api/lessons"), person]);
   showProgress(lessons, name);
-  const cell = (...content) => make("td", {}, ...content);
-  const rows = lessons.map((lesson, i) => make("tr", {},
-    cell(String(i + 1)),
-    cell(make("a", { href: `lesson.html?id=${lesson.id}`, textContent: lesson.title })),
-    cell(lesson.summary),
-    ...(name ? [cell(make("span", { className: lesson.finished ? "status-success" : "status-unknown", textContent: lesson.finished ? "Finished" : "Not yet" }))] : [])));
-  const heads = ["Number", "Lesson", "What you learn", ...(name ? ["Status"] : [])].map((text) => make("th", { scope: "col", textContent: text }));
-  byId("list").replaceChildren(make("table", { className: "data-table plain" }, make("thead", {}, make("tr", {}, ...heads)), make("tbody", {}, ...rows)));
+  const rows = lessons.map((lesson, i) => [
+    String(i + 1),
+    make("a", { href: `lesson.html?id=${lesson.id}`, textContent: lesson.title }),
+    lesson.summary,
+    ...(name ? [make("span", { className: lesson.finished ? "status-success" : "status-unknown", textContent: lesson.finished ? "Finished" : "Not yet" })] : []),
+  ]);
+  byId("list").replaceChildren(plainTable(["Number", "Lesson", "What you learn", ...(name ? ["Status"] : [])], rows));
 }
 
 start().catch((error) => { byId("progress").hidden = true; showBanner(byId("banner"), error.message); });

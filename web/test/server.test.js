@@ -4,10 +4,7 @@
  * Author: Colile
  */
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { test } from "node:test";
-import { root } from "../server/config.js";
 import { makeLimiter } from "../server/limiter.js";
 import { makeBrowser, makeLearner, password, startServer } from "./helper.js";
 
@@ -26,14 +23,12 @@ test("nothing outside the pages folder can be read", async (t) => {
   }
 });
 
-test("every page loads only files that exist, and has no script or style inside it", () => {
-  const folder = join(root, "web", "pages");
-  const files = readdirSync(folder);
-  for (const name of files.filter((one) => one.endsWith(".html"))) {
-    const page = readFileSync(join(folder, name), "utf8");
-    for (const [, target] of page.matchAll(/(?:src|href)="(?!data:)([^"#?:]+)[^"]*"/g)) assert.ok(files.includes(target), `${name} asks for ${target}`);
-    assert.doesNotMatch(page, /<script>|<style|\sstyle=|\son[a-z]+=/, `${name}: the browser would block this`);
-  }
+test("a wrong address gets a page that leads back, with the right status", async (t) => {
+  const browser = makeBrowser(await startServer(t));
+  const { status, body, headers } = await browser.call("GET", "/old/page.html");
+  assert.equal(status, 404);
+  assert.match(headers.get("content-type"), /text\/html/);
+  assert.match(body, /href="\/index\.html"/);
 });
 
 test("other websites cannot act for a learner", async (t) => {

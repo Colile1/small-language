@@ -15,7 +15,8 @@ export function goodSource(source, mostLetters) {
   return source.replaceAll("\r\n", "\n");
 }
 
-function goodTitle(name) {
+/** Refuse a name that is empty, too long or holds hidden signs. Output: the name without spaces around it. */
+export function goodTitle(name) {
   const title = typeof name === "string" ? name.trim() : "";
   if (title.length < 1 || title.length > 60 || /[\u0000-\u001f\u007f]/.test(title)) throw new Refusal(400, "Give the program a name of 1 to 60 letters.");
   return title;

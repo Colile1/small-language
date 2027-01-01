@@ -29,7 +29,7 @@ async function showResult(lesson, { passed, message, saved }) {
     if (!saved && !(await person)) parts.push(make("p", { className: "hint", textContent: "Log in if you want this lesson to be remembered." }));
     parts.push(make("p", {}, lesson.next
       ? make("a", { className: "btn-secondary", href: `lesson.html?id=${lesson.next}`, textContent: "Next lesson" })
-      : make("a", { className: "btn-secondary", href: "index.html", textContent: "Open the editor" })));
+      : make("a", { className: "btn-secondary", href: "editor.html", textContent: "Open the editor" })));
   }
   byId("result").replaceChildren(...parts);
 }

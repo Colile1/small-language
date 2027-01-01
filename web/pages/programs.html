@@ -4,11 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My programs - colile's_small_language</title>
-  <link rel="icon" href="data:,">
+  <meta name="description" content="The programs you saved, and a way to take them to another computer.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="app.webmanifest">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="small.css">
 </head>
 <body>
+  <a class="skip" href="#content">Skip to the content</a>
   <header class="app-bar">
     <span class="app-name">colile's_small_language</span>
     <span class="breadcrumb">My programs</span>
@@ -17,25 +22,48 @@
   <div class="shell">
     <nav class="nav-rail" aria-label="Pages">
       <ul>
-        <li><a href="index.html">Editor</a></li>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="editor.html">Editor</a></li>
         <li><a href="lessons.html">Lessons</a></li>
         <li><a href="programs.html" class="active" aria-current="page">My programs</a></li>
         <li><a href="guide.html">Guide</a></li>
         <li><a href="account.html">Account</a></li>
       </ul>
     </nav>
-    <main class="content">
+    <main class="content" id="content" tabindex="-1">
       <section class="card">
         <h1 class="card-title">My programs</h1>
-        <p class="card-body">Programs you saved in the editor. Only you can see them.</p>
-        <p class="card-body" id="where" hidden>They are kept in this browser on this computer. Clearing the browser's data deletes them.</p>
+        <p class="card-body" data-only="server" hidden>Programs you saved in the editor. Other learners cannot see them.</p>
+        <p class="card-body" data-only="browser" hidden>Programs you saved in the editor. They are kept in this browser on this computer. Clearing the browser's data deletes them, and everybody who uses this browser can see them.</p>
         <div id="banner" role="alert"></div>
         <div id="list" class="table-scroll" role="status"></div>
       </section>
+      <section class="card" id="work" hidden>
+        <h2 class="card-title">Take your work with you</h2>
+        <p class="card-body">Download your saved programs and finished lessons as one file, and load it on another computer. Loading never replaces anything that is already there.</p>
+        <div class="actions">
+          <button type="button" class="btn-secondary" id="take">Download my work</button>
+          <button type="button" class="btn-secondary" id="bring">Load my work</button>
+          <input type="file" id="work-file" accept=".json,application/json" aria-label="File with your work" hidden>
+        </div>
+        <div id="work-error" role="alert"></div>
+        <div id="work-result" role="status"></div>
+      </section>
+      <section class="card" data-only="browser" hidden>
+        <h2 class="card-title">On a shared computer</h2>
+        <p class="card-body">Delete your programs, finished lessons and drafts before somebody else uses this browser. Download your work first if you want to keep it.</p>
+        <div class="actions"><button type="button" class="btn-secondary" id="forget">Delete everything from this browser</button></div>
+      </section>
     </main>
   </div>
+  <footer class="site-foot">
+    <a href="about.html">About</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="https://github.com/Colile1/small-language/issues">Report a problem</a>
+  </footer>
   <script src="common.js"></script>
   <script src="page.js"></script>
+  <script src="files.js"></script>
   <script src="programs.js"></script>
 </body>
 </html>

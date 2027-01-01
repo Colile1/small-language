@@ -1,16 +1,17 @@
-# Build the browser version, test it, and publish it on GitHub Pages.
+# Build both versions, run every test, and publish the browser version on GitHub Pages only when all of them pass.
 name: Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -20,10 +21,14 @@ env:
 
 jobs:
   build:
+    name: Browser version
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
       - uses: actions/cache@v6
         id: compiler
         with:
@@ -42,7 +47,7 @@ jobs:
           mkdir -p local
           wasm-opt -O2 --strip-debug "$(wasm32-wasi-cabal list-bin exe:small)" -o local/small.wasm
           ls -l local/small.wasm
-      - name: Test
+      - name: Test the parts
         run: node --test web/test/site.test.js
       - name: Put the site together
         run: node web/tools/site.js
@@ -50,10 +55,63 @@ jobs:
         with:
           path: local/site
 
-  publish:
+  walk:
+    name: Walk in ${{ matrix.browser }}
     needs: build
-    # Pages works only once the repository is public.
-    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # The very files that will be published.
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: local
+      - run: mkdir local/site && tar -xf local/artifact.tar -C local/site
+      - run: npm run walk:setup
+      - run: local/walk/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+      - name: Walk through the site
+        run: node --test --test-timeout=300000 web/walk/site.walk.js web/walk/offline.walk.js
+        env:
+          BROWSER: ${{ matrix.browser }}
+
+  server:
+    name: Language and server version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.6.7"
+      - run: cabal build all --enable-tests
+      - name: Test the language, its four parts side by side
+        run: |
+          tests=$(cabal list-bin test:tests --enable-tests)
+          waiting=()
+          for part in examples printing types runners; do "$tests" 10000 "$part" & waiting+=($!); done
+          for one in "${waiting[@]}"; do wait "$one"; done
+      - run: npm run setup
+      - run: npm test
+      - run: npm run walk:setup
+      - run: local/walk/node_modules/.bin/playwright install --with-deps chromium
+      - name: Walk through the version with accounts
+        run: node --test --test-timeout=300000 web/walk/server.walk.js
+
+  publish:
+    needs: [build, walk, server]
+    # Only what is on the main branch of a public repository is published.
+    if: ${{ github.ref == 'refs/heads/main' && !github.event.repository.private }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

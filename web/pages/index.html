@@ -3,78 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Editor - colile's_small_language</title>
-  <link rel="icon" href="data:,">
+  <title>A first programming language - colile's_small_language</title>
+  <meta name="description" content="Learn to program with a small language that explains every mistake in plain words. Free, in the browser, nothing to install.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="app.webmanifest">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="small.css">
 </head>
 <body>
+  <a class="skip" href="#content">Skip to the content</a>
   <header class="app-bar">
     <span class="app-name">colile's_small_language</span>
-    <span class="breadcrumb">Editor</span>
+    <span class="breadcrumb">Home</span>
     <span class="person"></span>
   </header>
   <div class="shell">
     <nav class="nav-rail" aria-label="Pages">
       <ul>
-        <li><a href="index.html" class="active" aria-current="page">Editor</a></li>
+        <li><a href="index.html" class="active" aria-current="page">Home</a></li>
+        <li><a href="editor.html">Editor</a></li>
         <li><a href="lessons.html">Lessons</a></li>
         <li><a href="programs.html">My programs</a></li>
         <li><a href="guide.html">Guide</a></li>
         <li><a href="account.html">Account</a></li>
       </ul>
     </nav>
-    <main class="content">
+    <main class="content" id="content" tabindex="-1">
       <section class="card">
-        <h1 class="card-title">Write a program</h1>
-        <p class="card-body">Mistakes are explained while you type. New here? Start with the <a href="lessons.html">lessons</a>.</p>
-        <div class="shared-settings">
-          <div class="field-group">
-            <label for="samples">Example</label>
-            <select id="samples"><option value="">Choose an example</option></select>
-          </div>
-          <button type="button" class="btn-link" id="new">New program</button>
+        <h1 class="card-title lead">Learn to program, one clear message at a time</h1>
+        <div class="prose">
+          <p>This is a small programming language for people who have never programmed. When something is wrong, it says where, why, and what to do about it. It is free, and there is nothing to install.</p>
         </div>
+        <div class="actions">
+          <a class="btn-primary" id="next" href="lesson.html?id=show">Start the first lesson</a>
+          <a class="btn-secondary" href="editor.html">Open the editor</a>
+        </div>
+        <p class="hint" id="progress"></p>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Try it: there is a mistake in this program</h2>
+        <p class="card-body">It should show the number 5. Read the message, change the program, then press Run.</p>
         <div id="editor"></div>
         <div id="messages" role="status"></div>
-        <div class="actions">
-          <button type="button" class="btn-primary" id="run">Run</button>
-          <span class="muted">or press Ctrl and Enter</span>
-        </div>
+        <div class="actions"><button type="button" class="btn-primary" id="run">Run</button></div>
         <div id="run-error" role="alert"></div>
+        <div id="result" role="status"></div>
+        <div id="output" role="status"></div>
       </section>
       <section class="card">
-        <h2 class="card-title">What the program shows</h2>
-        <p class="hint" id="old-output" hidden>You changed the program after this. Press Run to see what it shows now.</p>
-        <div id="output" role="status"><p class="hint">Press Run to see it here.</p></div>
-        <details class="explainer" id="types" hidden>
-          <summary>Which types the language worked out</summary>
-          <div class="explainer-body">
-            <p>A type says what kind of value something is. Number -&gt; Text is a function that takes a number and gives a text. A small letter stands for any type.</p>
-            <div id="types-table" class="table-scroll"></div>
-          </div>
-        </details>
+        <h2 class="card-title">What is here</h2>
+        <ul class="plain-list">
+          <li><a href="lessons.html">Twelve lessons</a>. Each explains one idea and checks your answer by running it.</li>
+          <li><a href="editor.html">An editor</a> that finds mistakes while you type, before the program runs.</li>
+          <li><a href="guide.html">A guide</a> with the whole language on one page.</li>
+          <li><a href="programs.html">Your own programs</a>. Save them, share them with a link, or take them to another computer.</li>
+          <li data-only="browser" hidden>It also works without internet, once the page has been open for a minute.</li>
+        </ul>
       </section>
       <section class="card">
-        <h2 class="card-title">Save</h2>
-        <p class="card-body" id="save-state"></p>
-        <form id="save-form" hidden>
-          <div class="shared-settings">
-            <div class="field-group">
-              <label for="name">Name of the program</label>
-              <input type="text" id="name" maxlength="60" required autocomplete="off">
-            </div>
-            <button type="submit" class="btn-secondary" id="save">Save</button>
-            <button type="button" class="btn-link" id="copy" hidden>Save as a copy</button>
-          </div>
-        </form>
-        <div id="save-error" role="alert"></div>
+        <h2 class="card-title">For teachers and organisations</h2>
+        <p class="card-body" data-only="browser" hidden>Learners need a browser and nothing else. They make no account, and the site collects nothing about them. Read <a href="about.html">what it needs and what it cannot do yet</a>, and the <a href="privacy.html">privacy page</a>.</p>
+        <p class="card-body" data-only="server" hidden>Learners need a browser and nothing else. An account asks for a name and a password only. Read <a href="about.html">what it needs and what it cannot do yet</a>, and the <a href="privacy.html">privacy page</a>.</p>
       </section>
     </main>
   </div>
+  <footer class="site-foot">
+    <a href="about.html">About</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="https://github.com/Colile1/small-language/issues">Report a problem</a>
+  </footer>
   <script src="common.js"></script>
   <script src="page.js"></script>
+  <script src="colours.js"></script>
   <script src="editor.js"></script>
-  <script src="index.js"></script>
+  <script src="results.js"></script>
+  <script src="home.js"></script>
 </body>
 </html>

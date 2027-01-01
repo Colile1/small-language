@@ -7,7 +7,7 @@ import { createServer } from "node:http";
 import { makeAccounts } from "./accounts.js";
 import { makeApi } from "./api.js";
 import { findPage, guide, samples } from "./files.js";
-import { readBody, readLogin, refuseOtherSites, send, sendJson } from "./http.js";
+import { mostWorkBytes, readBody, readLogin, refuseOtherSites, send, sendJson } from "./http.js";
 import { makeLanguage } from "./language.js";
 import { Refusal } from "./problem.js";
 import { makePrograms } from "./programs.js";
@@ -16,11 +16,11 @@ import { openStore } from "./store.js";
 /** Make a server that is not listening yet. Inputs: settings from config.js. Output: the server; closing it closes the database. */
 export function makeServer(settings) {
   const store = openStore(settings.database);
+  const accounts = makeAccounts(store, settings);
   const answer = makeApi({
-    store, settings,
+    store, settings, accounts,
     content: { guide, samples },
     language: makeLanguage(settings),
-    accounts: makeAccounts(store, settings),
     programs: makePrograms(store, settings),
   });
 
@@ -28,12 +28,14 @@ export function makeServer(settings) {
     const path = request.url.split("?")[0];
     const reading = request.method === "GET" || request.method === "HEAD";
     if (!path.startsWith("/api/")) {
-      const page = reading ? findPage(path) : undefined;
-      if (!page) throw new Refusal(404, "There is no page at this address.");
-      return send(response, 200, page.type, request.method === "HEAD" ? undefined : page.content, { "Cache-Control": "no-cache" });
+      const found = reading ? findPage(path) : undefined;
+      const page = found ?? findPage("/404.html");
+      return send(response, found ? 200 : 404, page.type, request.method === "HEAD" ? undefined : page.content, { "Cache-Control": "no-cache" });
     }
     if (!reading) refuseOtherSites(request);
-    const body = reading ? {} : await readBody(request);
+    // Only somebody with an account may send a file with all their work.
+    const large = path === "/api/work" && accounts.who(readLogin(request));
+    const body = reading ? {} : await readBody(request, large ? mostWorkBytes : undefined);
     const { status, value, headers } = await answer({ method: request.method, path, body, login: readLogin(request), address: request.socket.remoteAddress });
     return sendJson(response, status, value, headers);
   }

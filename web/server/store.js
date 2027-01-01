@@ -37,6 +37,9 @@ export function openStore(path) {
   const all = (sql) => { const s = db.prepare(sql); return (...values) => s.all(...values); };
   const change = (sql) => { const s = db.prepare(sql); return (...values) => Number(s.run(...values).changes); };
 
+  const addProgram = one("INSERT INTO program (account, name, source, changed) VALUES (?, ?, ?, ?) RETURNING id, name, changed");
+  const finishLesson = change("INSERT INTO lesson (account, lesson, source, finished) VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET source = excluded.source");
+
   return {
     addAccount: change("INSERT INTO account (name, password, created) VALUES (?, ?, ?) ON CONFLICT DO NOTHING"),
     accountByName: one("SELECT id, name, password FROM account WHERE name = ?"),
@@ -55,12 +58,25 @@ export function openStore(path) {
     countPrograms: one("SELECT count(*) AS n FROM program WHERE account = ?"),
     program: one("SELECT id, name, source, changed FROM program WHERE account = ? AND id = ?"),
     programByName: one("SELECT id FROM program WHERE account = ? AND name = ?"),
-    addProgram: one("INSERT INTO program (account, name, source, changed) VALUES (?, ?, ?, ?) RETURNING id, name, changed"),
+    addProgram,
     changeProgram: one("UPDATE program SET name = ?, source = ?, changed = ? WHERE account = ? AND id = ? RETURNING id, name, changed"),
     removeProgram: change("DELETE FROM program WHERE account = ? AND id = ?"),
 
     lessons: all("SELECT lesson, source, finished FROM lesson WHERE account = ?"),
-    finishLesson: change("INSERT INTO lesson (account, lesson, source, finished) VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET source = excluded.source"),
+    finishLesson,
+
+    /** Add many programs and finished lessons, all of them or none. */
+    addWork(account, programs, lessons) {
+      db.exec("BEGIN IMMEDIATE");
+      try {
+        for (const { name, source, changed } of programs) addProgram(account, name, source, changed);
+        for (const { lesson, source, finished } of lessons) finishLesson(account, lesson, source, finished);
+        db.exec("COMMIT");
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
+    },
 
     close: () => db.close(),
   };

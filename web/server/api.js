@@ -9,6 +9,7 @@ import { loginCookie } from "./http.js";
 import { makeLimiter } from "./limiter.js";
 import { Refusal } from "./problem.js";
 import { goodSource } from "./programs.js";
+import { makeWork } from "./work.js";
 
 const minute = 60_000;
 
@@ -21,6 +22,8 @@ export function makeApi({ language, accounts, programs, store, settings, content
   const guesses = makeLimiter(10, 15 * minute, "Too many wrong passwords. Try again in 15 minutes.");
   const visitors = makeLimiter(200, 15 * minute, "Too many tries from this address. Try again in 15 minutes.");
   const newcomers = makeLimiter(40, 60 * minute, "Too many new accounts from this address. Try again in an hour.");
+
+  const work = makeWork(store, settings, lessonList().map((lesson) => lesson.id));
 
   const value = (result, status = 200, headers = {}) => ({ status, value: result, headers });
   const loggedIn = (name, code, status = 200) => value({ name }, status, loginCookie(code, settings));
@@ -88,6 +91,9 @@ export function makeApi({ language, accounts, programs, store, settings, content
     ["GET", "/api/programs/:id", true, ({ id, person }) => value(programs.open(person.id, id))],
     ["PUT", "/api/programs/:id", true, ({ id, body, person }) => value(programs.change(person.id, id, body))],
     ["DELETE", "/api/programs/:id", true, ({ id, person }) => { programs.remove(person.id, id); return value({}); }],
+
+    ["GET", "/api/work", true, ({ person }) => value(work.take(person.id))],
+    ["POST", "/api/work", true, ({ body, person }) => value(work.bring(person.id, body))],
   ].map(([method, address, needsAccount, work, kind]) => ({ method, needsAccount, work, kind, pattern: new RegExp(`^${address.replace(":id", "([A-Za-z0-9-]+)")}$`) }));
 
   return async function answer({ method, path, body, login, address }) {

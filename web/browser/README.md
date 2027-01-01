@@ -7,5 +7,7 @@ The version for GitHub Pages, which has no server. The language runs in the lear
 - `language.js`, `worker.js`: run a program away from the page, and stop it when it takes too long
 - `wasi.js`: what the WebAssembly program may ask for: one text in, one text out, a clock and random numbers
 - `store.js`: saves in the browser
+- `sw.js`: a service worker; the browser keeps it, and it keeps one complete version of the site for use without internet
+- `update.js`: starts `sw.js` and tells the reader about a new version
 
 `web/tools/site.js` puts the site together. `.github/workflows/pages.yml` builds, tests and publishes it after every push.

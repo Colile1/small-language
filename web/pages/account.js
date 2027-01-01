@@ -40,7 +40,7 @@ onSubmit("password", "password", (form, message) => {
 byId("remove").addEventListener("submit", (event) => {
   if (!window.confirm("Delete your account and everything in it?")) { event.preventDefault(); event.stopImmediatePropagation(); }
 });
-onSubmit("remove", "remove", () => { drafts.clear(); location.assign("index.html"); });
+onSubmit("remove", "remove", () => { forgetEverything(); location.assign("index.html"); });
 
 person.then((name) => {
   byId("visitor").hidden = Boolean(name);
